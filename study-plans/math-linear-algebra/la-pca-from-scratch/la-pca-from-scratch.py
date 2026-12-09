@@ -1,18 +1,14 @@
 import numpy as np
 
 def pca_project(X: list, n_components: int) -> np.ndarray:
-    """
-    Returns the projected samples as a float64 array.
-    """
-    X = np.array(X, dtype=float)
-
-    X_center = X - np.mean(X, axis=0, keepdims=True)
-    n = X.shape[0]
-    corvariance = (X_center.T @ X_center) / (n - 1)
-    eigenvalues, eigenvectors = np.linalg.eig(corvariance)
-    idx = np.argsort(eigenvalues)[::-1]
-    V = eigenvectors[:, idx[:n_components]]
-    
-    return X_center@V
-
-    
+    data = np.asarray(X, dtype=np.float64)
+    centered = data - data.mean(axis=0)
+    covariance = centered.T @ centered / (data.shape[0] - 1)
+    eigenvalues, eigenvectors = np.linalg.eigh(covariance)
+    order = np.argsort(eigenvalues)[::-1]
+    eigenvectors = eigenvectors[:, order]
+    for index in range(eigenvectors.shape[1]):
+        pivot = int(np.argmax(np.abs(eigenvectors[:, index])))
+        if eigenvectors[pivot, index] < 0:
+            eigenvectors[:, index] *= -1
+    return np.asarray(centered @ eigenvectors[:, :n_components], dtype=np.float64)

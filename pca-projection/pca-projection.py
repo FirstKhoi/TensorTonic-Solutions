@@ -5,14 +5,26 @@ def pca_projection(X: list, k: int) -> list:
     Returns the centered data projected onto the top components.
     """
     # Write code here
-    x = np.asarray(X, dtype=float)
-    x_c = x - np.mean(x, axis=0, keepdims=True)
-    c = (x_c.T @ x_c)/x.shape[0]
-    # Extracting the vectors only
-    vectors = np.linalg.eigh(c)[1]
+    
+    X = np.array(X, dtype=float)
+    n = X.shape[0]
+    
+    #1. Compute mean clustering
+    X_new = np.mean(X, axis=0, keepdims=True)
 
-    # Reverese the columns
+    #2. Update new X
+    X_c = X - X_new
+
+    #3. Covariance
+    C = (X_c.T @ X_c) / n
+
+    vectors = np.linalg.eigh(C)[1]
+
     vectors = vectors[:, ::-1]
-    # fetch the top k elements
+
     w = vectors[:, :k]
-    return x_c @ w
+
+    return X_c @ w
+
+    
+    
